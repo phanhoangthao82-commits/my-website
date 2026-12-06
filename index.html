@@ -1,0 +1,1805 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hoạt động 3 - Luyện tập Python</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Quicksand:wght@500;600;700&display=swap');
+
+  :root {
+    --bg-sky: #f3f9ff;
+    --bg-candy: #fff6fa;
+    --card-bg: rgba(255, 255, 255, 0.92);
+    --mint: #b8f2e6;
+    --mint-dark: #2b8a78;
+    --pink: #ffd6e7;
+    --pink-dark: #c93b76;
+    --lavender: #e5d9ff;
+    --lavender-dark: #6342b8;
+    --lemon: #fff3c4;
+    --lemon-dark: #9c7411;
+    --ice: #d6eeff;
+    --ice-dark: #25639a;
+    --text-main: #2d3446;
+    --text-muted: #647087;
+    --border-soft: #e2e8f5;
+    --shadow-soft: 0 12px 30px rgba(110, 142, 185, 0.14);
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  body {
+    font-family: 'Quicksand', sans-serif;
+    color: var(--text-main);
+    min-height: 100vh;
+    background: linear-gradient(135deg, #eaf6ff 0%, #fff4f9 50%, #f1fff9 100%);
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Falling CSS Snowflakes & Candy Shapes (No emojis/icons) */
+  .winter-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    overflow: hidden;
+    z-index: 0;
+  }
+
+  .snow-dot {
+    position: absolute;
+    top: -20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff 30%, rgba(255,255,255,0.2) 100%);
+    box-shadow: 0 0 8px rgba(180, 220, 255, 0.85);
+    animation: snowfall linear infinite;
+  }
+
+  .candy-pill {
+    position: absolute;
+    top: -24px;
+    width: 14px;
+    height: 7px;
+    border-radius: 999px;
+    opacity: 0.55;
+    animation: snowfall linear infinite;
+  }
+
+  @keyframes snowfall {
+    0% {
+      transform: translateY(-20px) translateX(0) rotate(0deg);
+      opacity: 0;
+    }
+    15% {
+      opacity: 0.9;
+    }
+    85% {
+      opacity: 0.85;
+    }
+    100% {
+      transform: translateY(105vh) translateX(35px) rotate(360deg);
+      opacity: 0;
+    }
+  }
+
+  .app-shell {
+    position: relative;
+    z-index: 1;
+    max-width: 1240px;
+    margin: 0 auto;
+    padding: 18px 22px 34px;
+  }
+
+  /* Top Python IDLE Window Bar */
+  .idle-header {
+    background: linear-gradient(90deg, #dff3ff, #ffe6f2, #e3fff6);
+    border: 2px solid #ffffff;
+    border-radius: 20px;
+    padding: 12px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    box-shadow: var(--shadow-soft);
+    margin-bottom: 16px;
+  }
+
+  .window-controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .dot-btn {
+    width: 13px;
+    height: 13px;
+    border-radius: 50%;
+    display: inline-block;
+  }
+  .dot-pink { background: #ff9ebb; }
+  .dot-lemon { background: #ffe082; }
+  .dot-mint { background: #8ce9d4; }
+
+  .file-tab {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.95rem;
+    font-weight: 600;
+    background: #ffffff;
+    color: var(--ice-dark);
+    padding: 6px 14px;
+    border-radius: 12px;
+    border: 1.5px solid #d4e8ff;
+    margin-left: 8px;
+  }
+
+  .game-title-wrap {
+    text-align: center;
+  }
+
+  .game-title {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: #2b3a55;
+    letter-spacing: 0.3px;
+  }
+
+  .game-sub {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  /* Stage Navigation Pills */
+  .stage-nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .stage-pill {
+    border: 2px solid transparent;
+    background: rgba(255, 255, 255, 0.82);
+    color: var(--text-muted);
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 0.86rem;
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+
+  .stage-pill:hover {
+    background: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  .stage-pill.active {
+    background: #ffffff;
+    color: var(--pink-dark);
+    border-color: #ffb8d5;
+    box-shadow: 0 4px 12px rgba(255, 165, 200, 0.3);
+  }
+
+  /* 4-Team Pastel Candy Scoreboard */
+  .scoreboard-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+
+  @media (max-width: 900px) {
+    .scoreboard-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .team-card {
+    border-radius: 20px;
+    padding: 12px 15px;
+    border: 2px solid #ffffff;
+    box-shadow: 0 8px 20px rgba(130, 155, 190, 0.12);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+  }
+
+  .team-card.leading {
+    transform: translateY(-3px);
+    box-shadow: 0 12px 24px rgba(235, 130, 175, 0.25);
+  }
+
+  .team-1 { background: linear-gradient(145deg, #ffe5f0, #fff7fb); }
+  .team-2 { background: linear-gradient(145deg, #dffaf3, #f5fffc); }
+  .team-3 { background: linear-gradient(145deg, #e3f2ff, #f7fbff); }
+  .team-4 { background: linear-gradient(145deg, #efe7ff, #faf7ff); }
+
+  .team-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .team-name-input {
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--text-main);
+    background: rgba(255, 255, 255, 0.75);
+    border: 1.5px solid rgba(255, 255, 255, 0.95);
+    border-radius: 10px;
+    padding: 4px 9px;
+    width: 100%;
+    outline: none;
+  }
+
+  .team-name-input:focus {
+    background: #ffffff;
+    border-color: #b7d7ff;
+  }
+
+  .team-score-box {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+
+  .team-score {
+    font-family: 'Fira Code', monospace;
+    font-size: 1.85rem;
+    font-weight: 700;
+    color: #263248;
+  }
+
+  .team-tag {
+    font-size: 0.78rem;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.85);
+    color: var(--text-muted);
+  }
+
+  .team-controls {
+    display: flex;
+    gap: 6px;
+  }
+
+  .score-btn {
+    flex: 1;
+    border: none;
+    border-radius: 10px;
+    padding: 6px 0;
+    font-family: 'Fira Code', monospace;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    background: #ffffff;
+    color: var(--text-main);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.05);
+    transition: transform 0.12s ease, background 0.15s ease;
+  }
+
+  .score-btn:hover {
+    transform: translateY(-1px);
+    background: #fdfcff;
+  }
+
+  .score-btn.plus-10 { color: var(--mint-dark); }
+  .score-btn.plus-20 { color: var(--pink-dark); }
+  .score-btn.minus-5 { color: #8c96a8; }
+
+  /* Main Stage Container */
+  .stage-card {
+    background: var(--card-bg);
+    backdrop-filter: blur(8px);
+    border: 2.5px solid #ffffff;
+    border-radius: 26px;
+    padding: 24px 28px;
+    box-shadow: var(--shadow-soft);
+    min-height: 440px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .stage-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    border-bottom: 2px dashed #e3ecf8;
+    margin-bottom: 20px;
+  }
+
+  .badge-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  .stage-badge {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--ice);
+    color: var(--ice-dark);
+  }
+
+  .points-badge {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 5px 12px;
+    border-radius: 999px;
+    background: var(--lemon);
+    color: var(--lemon-dark);
+  }
+
+  .stage-heading {
+    font-size: 1.45rem;
+    font-weight: 700;
+    color: #253147;
+    margin-top: 6px;
+  }
+
+  .timer-box {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: #f5f9ff;
+    border: 1.5px solid #dbe9fc;
+    padding: 6px 12px;
+    border-radius: 14px;
+  }
+
+  .timer-display {
+    font-family: 'Fira Code', monospace;
+    font-weight: 700;
+    font-size: 1.05rem;
+    color: var(--ice-dark);
+    min-width: 56px;
+    text-align: center;
+  }
+
+  .mini-btn {
+    border: none;
+    background: #ffffff;
+    border: 1.5px solid #d8e6fa;
+    color: var(--text-main);
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 0.82rem;
+    padding: 5px 10px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+
+  .mini-btn:hover {
+    background: #eef6ff;
+  }
+
+  /* Intro Screen */
+  .intro-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin: 18px 0 24px;
+  }
+
+  @media (max-width: 820px) {
+    .intro-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .intro-box {
+    border-radius: 20px;
+    padding: 18px;
+    border: 2px solid #ffffff;
+  }
+
+  .intro-box.c1 { background: #fff0f6; }
+  .intro-box.c2 { background: #eefcf8; }
+  .intro-box.c3 { background: #eff6ff; }
+
+  .intro-box h3 {
+    font-size: 1.08rem;
+    margin-bottom: 6px;
+    color: #28354d;
+  }
+
+  .intro-box p {
+    font-size: 0.94rem;
+    line-height: 1.5;
+    color: #4d5a73;
+    font-weight: 600;
+  }
+
+  .rule-banner {
+    background: #fff9e6;
+    border: 1.5px solid #f7e3a1;
+    border-radius: 16px;
+    padding: 14px 18px;
+    font-size: 0.96rem;
+    font-weight: 600;
+    color: #5c4b18;
+    line-height: 1.55;
+  }
+
+  /* Stage 1: Process Ordering */
+  .s1-layout {
+    display: grid;
+    grid-template-columns: 1.15fr 0.85fr;
+    gap: 20px;
+  }
+
+  @media (max-width: 860px) {
+    .s1-layout {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .step-pool, .step-slots {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 15px;
+    border-radius: 16px;
+    border: 2px solid #ffffff;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 0.98rem;
+    transition: transform 0.15s ease, opacity 0.2s ease;
+    box-shadow: 0 4px 12px rgba(120, 145, 180, 0.1);
+  }
+
+  .step-item:hover:not(.used) {
+    transform: translateX(4px);
+  }
+
+  .step-item.used {
+    opacity: 0.38;
+    cursor: default;
+  }
+
+  .step-letter {
+    font-family: 'Fira Code', monospace;
+    font-weight: 700;
+    background: #ffffff;
+    color: #2c3a52;
+    width: 32px;
+    height: 32px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .st-a { background: #ffe4ef; }
+  .st-b { background: #dcf9f1; }
+  .st-c { background: #e1f0ff; }
+  .st-d { background: #efe5ff; }
+  .st-e { background: #fff4cf; }
+
+  .slot-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: #f7faff;
+    border: 2px dashed #c8dcf7;
+    border-radius: 15px;
+    padding: 10px 14px;
+    min-height: 52px;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .slot-row.filled {
+    border-style: solid;
+    background: #ffffff;
+    border-color: #b4e6d8;
+  }
+
+  .slot-num {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.85rem;
+    color: var(--ice-dark);
+    background: var(--ice);
+    padding: 4px 9px;
+    border-radius: 8px;
+    flex-shrink: 0;
+  }
+
+  /* Stage 2: Code Block Assembly & Python Shell */
+  .target-box {
+    background: #f3f9ff;
+    border: 1.5px solid #cfe4ff;
+    border-radius: 16px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+    font-size: 1rem;
+    font-weight: 700;
+    color: #253b59;
+  }
+
+  .code-inline {
+    font-family: 'Fira Code', monospace;
+    background: #ffffff;
+    padding: 2px 8px;
+    border-radius: 7px;
+    border: 1px solid #d5e6fb;
+    color: #c23670;
+  }
+
+  .token-bank {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px;
+    background: #fff7fb;
+    border: 2px dashed #f8c6dc;
+    border-radius: 18px;
+    margin-bottom: 16px;
+  }
+
+  .token-chip {
+    font-family: 'Fira Code', monospace;
+    font-size: 1.08rem;
+    font-weight: 600;
+    padding: 9px 15px;
+    border-radius: 13px;
+    border: 2px solid #ffffff;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(150, 130, 175, 0.14);
+    transition: transform 0.14s ease, opacity 0.18s ease;
+    color: #263147;
+  }
+
+  .token-chip:hover:not(.used) {
+    transform: translateY(-2px);
+  }
+
+  .token-chip.used {
+    opacity: 0.32;
+    cursor: default;
+  }
+
+  .tk-0 { background: #dcf9f1; }
+  .tk-1 { background: #ffe4ef; }
+  .tk-2 { background: #fff3c7; }
+  .tk-3 { background: #e3f0ff; }
+  .tk-4 { background: #efe4ff; }
+
+  .idle-editor-box {
+    background: #ffffff;
+    border: 2px solid #d6e6fa;
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 14px;
+  }
+
+  .idle-bar {
+    background: #eef5ff;
+    padding: 7px 14px;
+    font-family: 'Fira Code', monospace;
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: #4f6382;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .assembly-line {
+    min-height: 58px;
+    padding: 12px 16px;
+    font-family: 'Fira Code', monospace;
+    font-size: 1.18rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .prompt-sign {
+    color: #d9487e;
+    font-weight: 700;
+    margin-right: 8px;
+    user-select: none;
+  }
+
+  .assembled-piece {
+    background: #f2f8ff;
+    border: 1.5px solid #cde2fc;
+    border-radius: 8px;
+    padding: 4px 9px;
+    cursor: pointer;
+    color: #1f3352;
+    font-weight: 600;
+  }
+
+  .assembled-piece:hover {
+    background: #ffe8f1;
+    border-color: #f7b8d2;
+  }
+
+  .shell-output {
+    background: #f8fbff;
+    border-top: 2px solid #e3eefc;
+    padding: 12px 16px;
+    font-family: 'Fira Code', monospace;
+    font-size: 1rem;
+    display: none;
+  }
+
+  .shell-output.show {
+    display: block;
+  }
+
+  .shell-ok {
+    color: #1f7a68;
+    font-weight: 700;
+  }
+
+  .shell-err {
+    color: #c9325c;
+    font-weight: 600;
+  }
+
+  /* Stage 3: Bug Hunting */
+  .bug-switcher {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .bug-tab {
+    padding: 8px 16px;
+    border-radius: 12px;
+    border: 2px solid #e2ecfa;
+    background: #f7faff;
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 0.94rem;
+    cursor: pointer;
+    color: var(--text-muted);
+  }
+
+  .bug-tab.active {
+    background: #ffe6f0;
+    border-color: #ffb8d4;
+    color: var(--pink-dark);
+  }
+
+  .shell-window {
+    background: #ffffff;
+    border: 2px solid #d8e7fb;
+    border-radius: 18px;
+    overflow: hidden;
+    margin-bottom: 16px;
+  }
+
+  .shell-body {
+    padding: 18px 20px;
+    font-family: 'Fira Code', monospace;
+    font-size: 1.12rem;
+    line-height: 1.65;
+  }
+
+  .code-line {
+    color: #22304a;
+    font-weight: 600;
+  }
+
+  .syntax-error-box {
+    margin-top: 10px;
+    background: #fff2f6;
+    border-left: 4px solid #e85d88;
+    padding: 10px 14px;
+    border-radius: 8px;
+    color: #b82954;
+    font-size: 0.95rem;
+    display: none;
+  }
+
+  .syntax-error-box.show {
+    display: block;
+  }
+
+  .answer-reveal {
+    background: #eefcf7;
+    border: 2px solid #bcebd9;
+    border-radius: 16px;
+    padding: 15px 18px;
+    display: none;
+    line-height: 1.6;
+  }
+
+  .answer-reveal.show {
+    display: block;
+  }
+
+  .answer-reveal h4 {
+    color: var(--mint-dark);
+    margin-bottom: 6px;
+    font-size: 1.02rem;
+  }
+
+  /* Tie-breaker & Victory */
+  .tie-question-box {
+    background: #f5f2ff;
+    border: 2px solid #dcd1ff;
+    border-radius: 18px;
+    padding: 20px;
+    margin: 14px 0;
+  }
+
+  .tie-code {
+    font-family: 'Fira Code', monospace;
+    font-size: 1.25rem;
+    font-weight: 700;
+    background: #ffffff;
+    padding: 10px 16px;
+    border-radius: 12px;
+    display: inline-block;
+    margin: 10px 0;
+    color: #5436a8;
+    border: 1.5px solid #d8ccff;
+  }
+
+  .podium-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 14px;
+    margin: 20px 0;
+  }
+
+  @media (max-width: 820px) {
+    .podium-grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  .podium-card {
+    border-radius: 20px;
+    padding: 18px 14px;
+    text-align: center;
+    border: 2px solid #ffffff;
+    background: #f8fbff;
+  }
+
+  .podium-card.winner {
+    background: linear-gradient(145deg, #ffe3ef, #fff5d6);
+    border-color: #ffbdd8;
+    box-shadow: 0 10px 25px rgba(242, 148, 188, 0.28);
+  }
+
+  .rank-label {
+    font-family: 'Fira Code', monospace;
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 4px 10px;
+    border-radius: 999px;
+    background: #ffffff;
+    color: var(--pink-dark);
+    display: inline-block;
+    margin-bottom: 8px;
+  }
+
+  /* Action Footer */
+  .stage-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding-top: 18px;
+    border-top: 2px dashed #e3ecf8;
+    margin-top: 20px;
+  }
+
+  .btn-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .btn {
+    font-family: 'Quicksand', sans-serif;
+    font-weight: 700;
+    font-size: 0.96rem;
+    padding: 10px 18px;
+    border-radius: 14px;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.14s ease, box-shadow 0.14s ease;
+  }
+
+  .btn:hover {
+    transform: translateY(-1px);
+  }
+
+  .btn-primary {
+    background: linear-gradient(135deg, #ff9ec4, #ffb6d2);
+    color: #4a152c;
+    box-shadow: 0 6px 16px rgba(255, 158, 196, 0.35);
+  }
+
+  .btn-mint {
+    background: linear-gradient(135deg, #9beed9, #bdf5e7);
+    color: #154a3f;
+    box-shadow: 0 6px 16px rgba(155, 238, 217, 0.35);
+  }
+
+  .btn-ice {
+    background: #e6f3ff;
+    color: var(--ice-dark);
+    border-color: #cbe3ff;
+  }
+
+  .btn-soft {
+    background: #f4f6fb;
+    color: #4c5870;
+    border-color: #e1e6f0;
+  }
+
+  .feedback-msg {
+    font-weight: 700;
+    font-size: 0.96rem;
+    padding: 8px 14px;
+    border-radius: 12px;
+    display: none;
+  }
+
+  .feedback-msg.show {
+    display: inline-block;
+  }
+
+  .fb-good {
+    background: #dcf9f0;
+    color: #1b6e5d;
+  }
+
+  .fb-warn {
+    background: #fff3d6;
+    color: #8a620e;
+  }
+
+  .hidden {
+    display: none !important;
+  }
+
+  /* Christmas theme */
+  body {
+    background: linear-gradient(135deg, #eaf7ef 0%, #fff8ed 48%, #fcecef 100%);
+  }
+  .idle-header {
+    background: linear-gradient(105deg, #e3f3e8 0%, #fff8e8 52%, #fbe6e9 100%);
+    border-color: #fffdf7;
+  }
+  .file-tab {
+    color: #176447;
+    border-color: #c9e5d2;
+    background: #fffefa;
+  }
+  .stage-pill.active {
+    color: #a92f43;
+    border-color: #e8aab2;
+    box-shadow: 0 4px 12px rgba(164, 48, 67, 0.16);
+  }
+  .music-toggle {
+    border: 1.5px solid #c9dfce;
+    border-radius: 999px;
+    padding: 8px 13px;
+    background: #fffefa;
+    color: #176447;
+    font: 700 0.84rem 'Quicksand', sans-serif;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: transform .18s ease, background .18s ease;
+  }
+  .music-toggle:hover { transform: translateY(-1px); background: #f1fbf3; }
+  .music-toggle[aria-pressed="true"] { background: #e4f4e8; border-color: #8fc5a0; }
+  @media (max-width: 900px) {
+    .idle-header { justify-content: center; }
+    .stage-nav { justify-content: center; }
+  }
+
+</style>
+</head>
+<body>
+
+<div class="winter-layer" id="winterLayer"></div>
+
+<div class="app-shell">
+  <!-- Header -->
+  <header class="idle-header">
+    <div class="window-controls">
+      <span class="dot-btn dot-pink"></span>
+      <span class="dot-btn dot-lemon"></span>
+      <span class="dot-btn dot-mint"></span>
+      <span class="file-tab">luyen_tap_python.py</span>
+    </div>
+
+    <div class="game-sub">Hoạt động 3: Luyện tập Python (4 Đội - 3 Chặng Thi Đua)</div>
+
+    <nav class="stage-nav">
+      <button class="stage-pill active" onclick="goStage(0)" id="nav-0">Mở đầu</button>
+      <button class="stage-pill" onclick="goStage(1)" id="nav-1">Chặng 1 (10đ)</button>
+      <button class="stage-pill" onclick="goStage(2)" id="nav-2">Chặng 2 (20đ)</button>
+      <button class="stage-pill" onclick="goStage(3)" id="nav-3">Chặng 3 (20đ)</button>
+      <button class="stage-pill" onclick="goStage(4)" id="nav-4">Câu hỏi phụ</button>
+      <button class="stage-pill" onclick="goStage(5)" id="nav-5">Tổng kết</button>
+    </nav>
+    <button class="music-toggle" id="musicToggle" type="button" aria-pressed="false" onclick="toggleMusic()" aria-label="Bật nhạc nền">🔇 Bật nhạc</button>
+  </header>
+
+  <!-- 4 Teams Scoreboard -->
+  <section class="scoreboard-grid" id="scoreboard">
+    <div class="team-card team-1" id="card-0">
+      <div class="team-top">
+        <input class="team-name-input" value="Đội 1 - Dãy 1" aria-label="Tên Đội 1">
+        <span class="team-tag" id="tag-0">Dãy 1</span>
+      </div>
+      <div class="team-score-box">
+        <span class="team-score" id="score-0">0</span>
+        <span class="team-tag">điểm</span>
+      </div>
+      <div class="team-controls">
+        <button class="score-btn plus-10" onclick="addScore(0, 10)">+10</button>
+        <button class="score-btn plus-20" onclick="addScore(0, 20)">+20</button>
+        <button class="score-btn minus-5" onclick="addScore(0, -5)">-5</button>
+      </div>
+    </div>
+
+    <div class="team-card team-2" id="card-1">
+      <div class="team-top">
+        <input class="team-name-input" value="Đội 2 - Dãy 2" aria-label="Tên Đội 2">
+        <span class="team-tag" id="tag-1">Dãy 2</span>
+      </div>
+      <div class="team-score-box">
+        <span class="team-score" id="score-1">0</span>
+        <span class="team-tag">điểm</span>
+      </div>
+      <div class="team-controls">
+        <button class="score-btn plus-10" onclick="addScore(1, 10)">+10</button>
+        <button class="score-btn plus-20" onclick="addScore(1, 20)">+20</button>
+        <button class="score-btn minus-5" onclick="addScore(1, -5)">-5</button>
+      </div>
+    </div>
+
+    <div class="team-card team-3" id="card-2">
+      <div class="team-top">
+        <input class="team-name-input" value="Đội 3 - Dãy 3" aria-label="Tên Đội 3">
+        <span class="team-tag" id="tag-2">Dãy 3</span>
+      </div>
+      <div class="team-score-box">
+        <span class="team-score" id="score-2">0</span>
+        <span class="team-tag">điểm</span>
+      </div>
+      <div class="team-controls">
+        <button class="score-btn plus-10" onclick="addScore(2, 10)">+10</button>
+        <button class="score-btn plus-20" onclick="addScore(2, 20)">+20</button>
+        <button class="score-btn minus-5" onclick="addScore(2, -5)">-5</button>
+      </div>
+    </div>
+
+    <div class="team-card team-4" id="card-3">
+      <div class="team-top">
+        <input class="team-name-input" value="Đội 4 - Dãy 4" aria-label="Tên Đội 4">
+        <span class="team-tag" id="tag-3">Dãy 4</span>
+      </div>
+      <div class="team-score-box">
+        <span class="team-score" id="score-3">0</span>
+        <span class="team-tag">điểm</span>
+      </div>
+      <div class="team-controls">
+        <button class="score-btn plus-10" onclick="addScore(3, 10)">+10</button>
+        <button class="score-btn plus-20" onclick="addScore(3, 20)">+20</button>
+        <button class="score-btn minus-5" onclick="addScore(3, -5)">-5</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 0: INTRO -->
+  <main class="stage-card" id="stage-0">
+    <div>
+      <div class="stage-header">
+        <div>
+          <div class="badge-row">
+            <span class="stage-badge">CHÀO MỪNG 4 ĐỘI THI</span>
+            <span class="points-badge">Thời lượng: 10 phút</span>
+          </div>
+          <h1 class="stage-heading">Thể lệ thi đua: Chinh phục mã nguồn Python mùa đông</h1>
+        </div>
+      </div>
+
+      <div class="intro-grid">
+        <div class="intro-box c1">
+          <h3>Chặng 1 (2 phút - 10 điểm)</h3>
+          <p>Sắp xếp đúng trình tự 5 thao tác làm việc với tệp chương trình Python từ khi mở cửa sổ mới đến khi xem kết quả.</p>
+        </div>
+        <div class="intro-box c2">
+          <h3>Chặng 2 (3 phút - 20 điểm)</h3>
+          <p>Ghép các mảnh từ khóa, dấu ngoặc, dấu nháy, dấu phẩy và biểu thức thành câu lệnh print() hoàn chỉnh và chạy kiểm chứng.</p>
+        </div>
+        <div class="intro-box c3">
+          <h3>Chặng 3 (3 phút - 2 câu x 10 điểm)</h3>
+          <p>Quan sát thông báo SyntaxError trên cửa sổ Shell, chỉ ra nguyên nhân lỗi cú pháp và nêu cách sửa đúng.</p>
+        </div>
+      </div>
+
+      <div class="rule-banner">
+        <strong>Luật giành quyền trả lời:</strong> Sau hiệu lệnh của giáo viên, đội giơ tay nhanh nhất giành quyền trả lời. Nếu trả lời sai hoặc chưa đầy đủ, quyền trả lời mở cho các đội còn lại để lấy điểm. Nếu sau 3 chặng có các đội bằng điểm nhau, chỉ những đội bằng điểm thi đấu Câu hỏi phụ phân định thắng thua.
+      </div>
+    </div>
+
+    <div class="stage-footer">
+      <span class="game-sub">Mẹo: Có thể nhấp trực tiếp vào tên Đội 1 - Đội 4 trên bảng điểm để đổi tên theo ý thích.</span>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="goStage(1)">Vào Chặng 1</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- STAGE 1: 5 STEPS ORDERING -->
+  <main class="stage-card hidden" id="stage-1">
+    <div>
+      <div class="stage-header">
+        <div>
+          <div class="badge-row">
+            <span class="stage-badge">CHẶNG 1 - QUY TRÌNH TỆP .PY</span>
+            <span class="points-badge">+10 điểm</span>
+          </div>
+          <h2 class="stage-heading">Sắp xếp đúng trình tự 5 thao tác tạo và chạy chương trình Python</h2>
+        </div>
+        <div class="timer-box">
+          <span class="timer-display" id="timer-1">02:00</span>
+          <button class="mini-btn" onclick="toggleTimer(1, 120)">Chạy / Dừng</button>
+          <button class="mini-btn" onclick="resetTimer(1, 120)">Đặt lại</button>
+        </div>
+      </div>
+
+      <div class="s1-layout">
+        <div>
+          <p style="font-weight:700; margin-bottom:10px; color:#4b5870;">Các thao tác đang bị xáo trộn (Nhấp chọn theo thứ tự từ 1 đến 5):</p>
+          <div class="step-pool" id="s1Pool"></div>
+        </div>
+        <div>
+          <p style="font-weight:700; margin-bottom:10px; color:#4b5870;">Trình tự đội trả lời đề xuất:</p>
+          <div class="step-slots" id="s1Slots"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="stage-footer">
+      <div class="btn-group">
+        <button class="btn btn-mint" onclick="checkStage1()">Kiểm tra thứ tự</button>
+        <button class="btn btn-ice" onclick="revealStage1()">Hiện đáp án chuẩn</button>
+        <button class="btn btn-soft" onclick="resetStage1()">Xếp lại</button>
+        <span class="feedback-msg" id="fb-1"></span>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-soft" onclick="goStage(0)">Quay lại</button>
+        <button class="btn btn-primary" onclick="goStage(2)">Sang Chặng 2</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- STAGE 2: ASSEMBLE PRINT STATEMENT -->
+  <main class="stage-card hidden" id="stage-2">
+    <div>
+      <div class="stage-header">
+        <div>
+          <div class="badge-row">
+            <span class="stage-badge">CHẶNG 2 - GHÉP CÚ PHÁP LỆNH PRINT()</span>
+            <span class="points-badge">+20 điểm</span>
+          </div>
+          <h2 class="stage-heading">Ghép các mảnh thẻ thành câu lệnh in kết quả phép tính</h2>
+        </div>
+        <div class="timer-box">
+          <span class="timer-display" id="timer-2">03:00</span>
+          <button class="mini-btn" onclick="toggleTimer(2, 180)">Chạy / Dừng</button>
+          <button class="mini-btn" onclick="resetTimer(2, 180)">Đặt lại</button>
+        </div>
+      </div>
+
+      <div class="target-box">
+        Yêu cầu: Ghép câu lệnh hoàn chỉnh đưa ra màn hình thông điệp <span class="code-inline">Ket qua phep tinh = 120</span> (trong đó <span class="code-inline">120</span> là kết quả tự động tính toán của tích <span class="code-inline">2 * 3 * 4 * 5</span>).
+      </div>
+
+      <div class="token-bank" id="tokenBank"></div>
+
+      <div class="idle-editor-box">
+        <div class="idle-bar">
+          <span>Python 3.x - Cửa sổ lắp ráp lệnh (Nhấp vào mảnh đã ghép để gỡ bớt)</span>
+          <span>Ket_qua.py</span>
+        </div>
+        <div class="assembly-line" id="assemblyLine">
+          <span class="prompt-sign">&gt;&gt;&gt;</span>
+          <span id="assembledContainer" style="display:flex; flex-wrap:wrap; gap:6px; align-items:center;"></span>
+        </div>
+        <div class="shell-output" id="shellOutput"></div>
+      </div>
+    </div>
+
+    <div class="stage-footer">
+      <div class="btn-group">
+        <button class="btn btn-mint" onclick="runStage2()">Chạy kiểm chứng</button>
+        <button class="btn btn-ice" onclick="revealStage2()">Hiện câu lệnh chuẩn</button>
+        <button class="btn btn-soft" onclick="resetStage2()">Xóa ghép lại</button>
+        <span class="feedback-msg" id="fb-2"></span>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-soft" onclick="goStage(1)">Chặng 1</button>
+        <button class="btn btn-primary" onclick="goStage(3)">Sang Chặng 3</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- STAGE 3: SYNTAX ERROR HUNTING -->
+  <main class="stage-card hidden" id="stage-3">
+    <div>
+      <div class="stage-header">
+        <div>
+          <div class="badge-row">
+            <span class="stage-badge">CHẶNG 3 - BẮT LỖI CÚ PHÁP (SYNTAXERROR)</span>
+            <span class="points-badge">2 câu x 10 điểm</span>
+          </div>
+          <h2 class="stage-heading">Chỉ ra nguyên nhân gây lỗi cú pháp và nêu câu lệnh sửa đúng</h2>
+        </div>
+        <div class="timer-box">
+          <span class="timer-display" id="timer-3">03:00</span>
+          <button class="mini-btn" onclick="toggleTimer(3, 180)">Chạy / Dừng</button>
+          <button class="mini-btn" onclick="resetTimer(3, 180)">Đặt lại</button>
+        </div>
+      </div>
+
+      <div class="bug-switcher">
+        <button class="bug-tab active" id="bugTab-0" onclick="selectBug(0)">Dòng lệnh 1 (10 điểm)</button>
+        <button class="bug-tab" id="bugTab-1" onclick="selectBug(1)">Dòng lệnh 2 (10 điểm)</button>
+      </div>
+
+      <div class="shell-window">
+        <div class="idle-bar">
+          <span>IDLE Shell - Kiểm tra lỗi cú pháp trực tiếp</span>
+          <span>Python Shell</span>
+        </div>
+        <div class="shell-body">
+          <div class="code-line" id="bugCodeDisplay"></div>
+          <div class="syntax-error-box" id="bugErrorDisplay"></div>
+        </div>
+      </div>
+
+      <div class="answer-reveal" id="bugAnswerBox">
+        <h4 id="bugAnswerTitle">Phân tích nguyên nhân và cách sửa chuẩn xác:</h4>
+        <p id="bugReasonText" style="margin-bottom:8px; font-weight:600;"></p>
+        <div class="code-inline" id="bugFixCode" style="font-size:1rem; padding:6px 12px; display:inline-block;"></div>
+      </div>
+    </div>
+
+    <div class="stage-footer">
+      <div class="btn-group">
+        <button class="btn btn-ice" onclick="toggleBugError()">Gõ Enter trên Shell (Hiện SyntaxError)</button>
+        <button class="btn btn-mint" onclick="toggleBugAnswer()">Hiện giải thích & câu lệnh sửa đúng</button>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-soft" onclick="goStage(2)">Chặng 2</button>
+        <button class="btn btn-soft" onclick="goStage(4)">Câu hỏi phụ (nếu hòa)</button>
+        <button class="btn btn-primary" onclick="goStage(5)">Tổng kết điểm</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- STAGE 4: TIE-BREAKER -->
+  <main class="stage-card hidden" id="stage-4">
+    <div>
+      <div class="stage-header">
+        <div>
+          <div class="badge-row">
+            <span class="stage-badge">CÂU HỎI PHỤ PHÂN ĐỊNH THẮNG THUA</span>
+            <span class="points-badge">Dành riêng cho các đội bằng điểm</span>
+          </div>
+          <h2 class="stage-heading">Thử thách quyết định khi các đội có điểm bằng nhau</h2>
+        </div>
+        <div class="timer-box">
+          <span class="timer-display" id="timer-4">01:00</span>
+          <button class="mini-btn" onclick="toggleTimer(4, 60)">Chạy / Dừng</button>
+          <button class="mini-btn" onclick="resetTimer(4, 60)">Đặt lại</button>
+        </div>
+      </div>
+
+      <div class="tie-question-box">
+        <p style="font-size:1.08rem; font-weight:700; margin-bottom:8px;">
+          Trong chế độ gõ lệnh trực tiếp của Python (cửa sổ Shell), khi nhập dòng lệnh sau và nhấn Enter:
+        </p>
+        <div class="tie-code">&gt;&gt;&gt; 10 / 2</div>
+        <p style="font-size:1.05rem; font-weight:700; margin-top:8px;">
+          Màn hình sẽ hiển thị số <span class="code-inline">5</span> hay số <span class="code-inline">5.0</span>? Vì sao?
+        </p>
+      </div>
+
+      <div class="answer-reveal" id="tieAnswerBox">
+        <h4>Đáp án chuẩn xác:</h4>
+        <p style="font-weight:700; font-size:1.05rem;">
+          Màn hình hiển thị số <span class="code-inline">5.0</span> (vì phép chia <span class="code-inline">/</span> trong Python luôn trả về kết quả là số thực).
+        </p>
+      </div>
+    </div>
+
+    <div class="stage-footer">
+      <div class="btn-group">
+        <button class="btn btn-mint" onclick="document.getElementById('tieAnswerBox').classList.toggle('show')">Hiện / Ẩn đáp án</button>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-soft" onclick="goStage(3)">Chặng 3</button>
+        <button class="btn btn-primary" onclick="goStage(5)">Công bố kết quả</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- STAGE 5: SUMMARY & VICTORY -->
+  <main class="stage-card hidden" id="stage-5">
+    <div>
+      <div class="stage-header">
+        <div>
+          <div class="badge-row">
+            <span class="stage-badge">TỔNG KẾT & CHUẨN HÓA KIẾN THỨC</span>
+            <span class="points-badge">Hoàn thành 3 chặng</span>
+          </div>
+          <h2 class="stage-heading">Bảng xếp hạng chung cuộc & Ghi nhớ nhanh</h2>
+        </div>
+      </div>
+
+      <div class="podium-grid" id="podiumGrid"></div>
+
+      <div class="rule-banner" style="background:#eefcf7; border-color:#bcebd9; color:#184f43;">
+        <strong>Chuẩn hóa kiến thức trọng tâm:</strong><br>
+        1. Quy trình làm việc với tệp chương trình: Mở cửa sổ soạn thảo (File -&gt; New File) -&gt; Nhập lệnh -&gt; Lưu tệp .py (File -&gt; Save) -&gt; Chạy chương trình (F5) -&gt; Xem kết quả ở cửa sổ Shell.<br>
+        2. Câu lệnh print() in được đồng thời chuỗi kí tự và kết quả biểu thức khi ngăn cách bằng dấu phẩy (,).<br>
+        3. Khi chuỗi kí tự có chứa dấu nháy kép bên trong, cần dùng cặp dấu nháy đơn bao bọc bên ngoài toàn bộ xâu để tránh lỗi SyntaxError.
+      </div>
+    </div>
+
+    <div class="stage-footer">
+      <div class="btn-group">
+        <button class="btn btn-soft" onclick="goStage(0)">Về màn mở đầu</button>
+        <button class="btn btn-ice" onclick="resetAllScores()">Đặt lại điểm về 0</button>
+      </div>
+      <div class="btn-group">
+        <button class="btn btn-primary" onclick="spawnSnowBurst()">Tăng hiệu ứng tuyết chúc mừng</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+  // --- Winter Snow & Pastel Candy Particles ---
+  function initWinterAtmosphere() {
+    const layer = document.getElementById('winterLayer');
+    const candyColors = ['#ffc2dc', '#b8f2e6', '#ffe49e', '#d6eaff', '#e5d4ff'];
+    for (let i = 0; i < 34; i++) {
+      const el = document.createElement('div');
+      const isCandy = i % 5 === 0;
+      el.className = isCandy ? 'candy-pill' : 'snow-dot';
+      if (isCandy) {
+        el.style.background = candyColors[i % candyColors.length];
+      } else {
+        const size = 6 + (i % 5) * 3;
+        el.style.width = size + 'px';
+        el.style.height = size + 'px';
+      }
+      el.style.left = ((i * 29) % 100) + '%';
+      el.style.animationDuration = (7 + (i % 7) * 1.4) + 's';
+      el.style.animationDelay = -(i * 0.45) + 's';
+      layer.appendChild(el);
+    }
+  }
+
+  function spawnSnowBurst() {
+    const layer = document.getElementById('winterLayer');
+    const colors = ['#ffb5d4', '#9eead8', '#ffe08c', '#c7e3ff'];
+    for (let i = 0; i < 25; i++) {
+      const el = document.createElement('div');
+      el.className = i % 2 === 0 ? 'candy-pill' : 'snow-dot';
+      if (i % 2 === 0) {
+        el.style.background = colors[i % colors.length];
+      } else {
+        el.style.width = '12px';
+        el.style.height = '12px';
+      }
+      el.style.left = Math.random() * 100 + '%';
+      el.style.animationDuration = (3.5 + Math.random() * 2.5) + 's';
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 6000);
+    }
+  }
+
+  // --- Score Management ---
+  const scores = [0, 0, 0, 0];
+
+  function addScore(teamIdx, delta) {
+    scores[teamIdx] = Math.max(0, scores[teamIdx] + delta);
+    updateScoreUI();
+  }
+
+  function resetAllScores() {
+    for (let i = 0; i < 4; i++) scores[i] = 0;
+    updateScoreUI();
+  }
+
+  function updateScoreUI() {
+    const maxScore = Math.max(...scores);
+    for (let i = 0; i < 4; i++) {
+      document.getElementById('score-' + i).textContent = scores[i];
+      const card = document.getElementById('card-' + i);
+      if (maxScore > 0 && scores[i] === maxScore) {
+        card.classList.add('leading');
+      } else {
+        card.classList.remove('leading');
+      }
+    }
+    renderPodium();
+  }
+
+  // --- Stage Navigation ---
+  function goStage(idx) {
+    for (let i = 0; i <= 5; i++) {
+      document.getElementById('stage-' + i).classList.toggle('hidden', i !== idx);
+      document.getElementById('nav-' + i).classList.toggle('active', i === idx);
+    }
+    if (idx === 5) {
+      renderPodium();
+      spawnSnowBurst();
+    }
+  }
+
+  // --- Timers ---
+  const timers = {
+    1: { left: 120, interval: null },
+    2: { left: 180, interval: null },
+    3: { left: 180, interval: null },
+    4: { left: 60, interval: null }
+  };
+
+  function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, '0');
+    const s = String(sec % 60).padStart(2, '0');
+    return `${m}:${s}`;
+  }
+
+  function toggleTimer(id, defaultSec) {
+    const t = timers[id];
+    if (t.interval) {
+      clearInterval(t.interval);
+      t.interval = null;
+    } else {
+      if (t.left <= 0) t.left = defaultSec;
+      t.interval = setInterval(() => {
+        if (t.left > 0) {
+          t.left--;
+          document.getElementById('timer-' + id).textContent = formatTime(t.left);
+        } else {
+          clearInterval(t.interval);
+          t.interval = null;
+        }
+      }, 1000);
+    }
+  }
+
+  function resetTimer(id, defaultSec) {
+    const t = timers[id];
+    clearInterval(t.interval);
+    t.interval = null;
+    t.left = defaultSec;
+    document.getElementById('timer-' + id).textContent = formatTime(defaultSec);
+  }
+
+  // --- STAGE 1: 5 Steps Ordering ---
+  const s1Steps = [
+    { id: 'A', text: 'Nhấn F5 (Run -> Run Module)', cls: 'st-a' },
+    { id: 'B', text: 'Chọn File -> New File', cls: 'st-b' },
+    { id: 'C', text: 'Nhập các câu lệnh', cls: 'st-c' },
+    { id: 'D', text: 'Chọn File -> Save lưu tệp .py', cls: 'st-d' },
+    { id: 'E', text: 'Quan sát kết quả ở cửa sổ Shell', cls: 'st-e' }
+  ];
+  let s1Selected = [];
+
+  function renderStage1() {
+    const pool = document.getElementById('s1Pool');
+    const slots = document.getElementById('s1Slots');
+    pool.innerHTML = '';
+    slots.innerHTML = '';
+
+    s1Steps.forEach(step => {
+      const isUsed = s1Selected.includes(step.id);
+      const div = document.createElement('div');
+      div.className = `step-item ${step.cls} ${isUsed ? 'used' : ''}`;
+      div.innerHTML = `<span class="step-letter">${step.id}</span><span>${step.text}</span>`;
+      if (!isUsed) {
+        div.onclick = () => {
+          if (s1Selected.length < 5) {
+            s1Selected.push(step.id);
+            hideFeedback('fb-1');
+            renderStage1();
+          }
+        };
+      }
+      pool.appendChild(div);
+    });
+
+    for (let i = 0; i < 5; i++) {
+      const row = document.createElement('div');
+      const letter = s1Selected[i];
+      if (letter) {
+        const obj = s1Steps.find(x => x.id === letter);
+        row.className = 'slot-row filled';
+        row.style.cursor = 'pointer';
+        row.title = 'Nhấp để bỏ bước này';
+        row.innerHTML = `<span class="slot-num">Bước ${i + 1}</span><span class="step-letter" style="background:#f0f6ff;">${obj.id}</span><span>${obj.text}</span>`;
+        row.onclick = () => {
+          s1Selected.splice(i, 1);
+          hideFeedback('fb-1');
+          renderStage1();
+        };
+      } else {
+        row.className = 'slot-row';
+        row.innerHTML = `<span class="slot-num">Bước ${i + 1}</span><span style="color:#96a3b8;">Chưa chọn thao tác...</span>`;
+      }
+      slots.appendChild(row);
+    }
+  }
+
+  function checkStage1() {
+    if (s1Selected.length < 5) {
+      showFeedback('fb-1', 'Hãy chọn đủ cả 5 thao tác trước khi kiểm tra.', false);
+      return;
+    }
+    const seq = s1Selected.join(' -> ');
+    if (seq === 'B -> C -> D -> A -> E') {
+      showFeedback('fb-1', 'Chính xác! Trình tự chuẩn: B -> C -> D -> A -> E (+10 điểm).', true);
+    } else {
+      showFeedback('fb-1', `Chưa đúng (${seq}). Quyền trả lời mở cho các đội khác!`, false);
+    }
+  }
+
+  function revealStage1() {
+    s1Selected = ['B', 'C', 'D', 'A', 'E'];
+    renderStage1();
+    showFeedback('fb-1', 'Đáp án chuẩn: B -> C -> D -> A -> E (Mở cửa sổ mới -> Nhập lệnh -> Lưu .py -> Nhấn F5 -> Xem kết quả).', true);
+  }
+
+  function resetStage1() {
+    s1Selected = [];
+    hideFeedback('fb-1');
+    renderStage1();
+  }
+
+  // --- STAGE 2: Assemble print() statement ---
+  const s2Tokens = [
+    { idx: 0, text: 'Ket qua phep tinh =', cls: 'tk-0' },
+    { idx: 1, text: ')', cls: 'tk-1' },
+    { idx: 2, text: 'print', cls: 'tk-2' },
+    { idx: 3, text: '"', cls: 'tk-3' },
+    { idx: 4, text: ',', cls: 'tk-4' },
+    { idx: 5, text: '(', cls: 'tk-1' },
+    { idx: 6, text: '2 * 3 * 4 * 5', cls: 'tk-0' },
+    { idx: 7, text: '"', cls: 'tk-3' }
+  ];
+  let s2Chosen = [];
+
+  function renderStage2() {
+    const bank = document.getElementById('tokenBank');
+    const container = document.getElementById('assembledContainer');
+    bank.innerHTML = '';
+    container.innerHTML = '';
+
+    s2Tokens.forEach(tok => {
+      const used = s2Chosen.includes(tok.idx);
+      const btn = document.createElement('button');
+      btn.className = `token-chip ${tok.cls} ${used ? 'used' : ''}`;
+      btn.textContent = tok.text;
+      if (!used) {
+        btn.onclick = () => {
+          s2Chosen.push(tok.idx);
+          document.getElementById('shellOutput').classList.remove('show');
+          hideFeedback('fb-2');
+          renderStage2();
+        };
+      }
+      bank.appendChild(btn);
+    });
+
+    if (s2Chosen.length === 0) {
+      const hint = document.createElement('span');
+      hint.style.color = '#9aa7bd';
+      hint.style.fontSize = '0.95rem';
+      hint.textContent = 'Nhấp vào các mảnh thẻ phía trên để ghép câu lệnh...';
+      container.appendChild(hint);
+    } else {
+      s2Chosen.forEach((tokIdx, pos) => {
+        const tok = s2Tokens.find(t => t.idx === tokIdx);
+        const span = document.createElement('span');
+        span.className = 'assembled-piece';
+        span.textContent = tok.text;
+        span.title = 'Nhấp để gỡ mảnh này';
+        span.onclick = () => {
+          s2Chosen.splice(pos, 1);
+          document.getElementById('shellOutput').classList.remove('show');
+          hideFeedback('fb-2');
+          renderStage2();
+        };
+        container.appendChild(span);
+      });
+    }
+  }
+
+  function buildStage2Code() {
+    const parts = s2Chosen.map(i => s2Tokens.find(t => t.idx === i).text);
+    // Reconstruct readable Python string from assembled tokens
+    let raw = '';
+    for (let i = 0; i < parts.length; i++) {
+      const cur = parts[i];
+      if (cur === ',') {
+        raw += ', ';
+      } else {
+        raw += cur;
+      }
+    }
+    return raw;
+  }
+
+  function runStage2() {
+    const out = document.getElementById('shellOutput');
+    if (s2Chosen.length === 0) {
+      showFeedback('fb-2', 'Chưa có mảnh ghép nào trong khung lệnh.', false);
+      return;
+    }
+    const code = buildStage2Code();
+    const valid1 = 'print("Ket qua phep tinh =", 2 * 3 * 4 * 5)';
+    out.classList.add('show');
+
+    if (code === valid1 && s2Chosen.length === 8) {
+      out.innerHTML = `<div style="color:#5c6c87; margin-bottom:4px;">&gt;&gt;&gt; ${code}</div><div class="shell-ok">Ket qua phep tinh = 120</div>`;
+      showFeedback('fb-2', 'Chạy thành công! Kết quả hiển thị: Ket qua phep tinh = 120 (+20 điểm).', true);
+    } else {
+      out.innerHTML = `<div style="color:#5c6c87; margin-bottom:4px;">&gt;&gt;&gt; ${code}</div><div class="shell-err">SyntaxError: Cú pháp câu lệnh chưa chính xác hoặc chưa đủ các mảnh ghép.</div>`;
+      showFeedback('fb-2', 'Câu lệnh chưa chuẩn cú pháp. Các đội khác có thể giành quyền sửa!', false);
+    }
+  }
+
+  function revealStage2() {
+    // print ( " Ket qua phep tinh = " , 2 * 3 * 4 * 5 )
+    s2Chosen = [2, 5, 3, 0, 7, 4, 6, 1];
+    renderStage2();
+    runStage2();
+  }
+
+  function resetStage2() {
+    s2Chosen = [];
+    document.getElementById('shellOutput').classList.remove('show');
+    hideFeedback('fb-2');
+    renderStage2();
+  }
+
+  // --- STAGE 3: SyntaxError Bug Hunting ---
+  const bugList = [
+    {
+      code: '>>> 20 - / 4',
+      error: 'SyntaxError: invalid syntax (Python báo lỗi đỏ ngay tại dấu / vì đặt hai toán tử số học - và / đứng liền nhau).',
+      reason: 'Dòng lệnh mắc lỗi cú pháp do đặt hai toán tử số học (- và /) đứng cạnh nhau mà không có toán hạng ở giữa.',
+      fix: 'Sửa đúng: 20 - 4   hoặc   20 / 4'
+    },
+    {
+      code: '>>> print("Thành phố mang tên Bác là "Thành phố Hồ Chí Minh"")',
+      error: 'SyntaxError: invalid syntax. Perhaps you forgot a comma? (Python hiểu nhầm xâu kết thúc ngay trước chữ Thành phố Hồ Chí Minh).',
+      reason: 'Dùng dấu nháy kép bên trong một xâu kí tự cũng đang được bao bọc bởi dấu nháy kép, làm chương trình hiểu nhầm xâu kết thúc sớm tại chữ "là ".',
+      fix: `print('Thành phố mang tên Bác là "Thành phố Hồ Chí Minh"')`
+    }
+  ];
+  let currentBug = 0;
+
+  function selectBug(idx) {
+    currentBug = idx;
+    document.getElementById('bugTab-0').classList.toggle('active', idx === 0);
+    document.getElementById('bugTab-1').classList.toggle('active', idx === 1);
+    document.getElementById('bugCodeDisplay').textContent = bugList[idx].code;
+    document.getElementById('bugErrorDisplay').textContent = bugList[idx].error;
+    document.getElementById('bugReasonText').textContent = bugList[idx].reason;
+    document.getElementById('bugFixCode').textContent = bugList[idx].fix;
+    document.getElementById('bugErrorDisplay').classList.remove('show');
+    document.getElementById('bugAnswerBox').classList.remove('show');
+  }
+
+  function toggleBugError() {
+    document.getElementById('bugErrorDisplay').classList.toggle('show');
+  }
+
+  function toggleBugAnswer() {
+    document.getElementById('bugAnswerBox').classList.toggle('show');
+  }
+
+  // --- STAGE 5: Podium Ranking ---
+  function renderPodium() {
+    const grid = document.getElementById('podiumGrid');
+    if (!grid) return;
+    const inputs = document.querySelectorAll('.team-name-input');
+    const items = scores.map((sc, idx) => ({
+      idx,
+      name: inputs[idx] ? inputs[idx].value : `Đội ${idx + 1}`,
+      score: sc
+    }));
+    items.sort((a, b) => b.score - a.score);
+    const topScore = items[0].score;
+
+    grid.innerHTML = '';
+    items.forEach((item, rankIdx) => {
+      const isWinner = topScore > 0 && item.score === topScore;
+      const card = document.createElement('div');
+      card.className = `podium-card ${isWinner ? 'winner' : ''}`;
+      card.innerHTML = `
+        <span class="rank-label">${isWinner ? 'DẪN ĐẦU' : 'HẠNG ' + (rankIdx + 1)}</span>
+        <div style="font-weight:700; font-size:1.08rem; margin-bottom:6px;">${item.name}</div>
+        <div style="font-family:'Fira Code', monospace; font-size:1.9rem; font-weight:700; color:#27344d;">${item.score} điểm</div>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  // --- Helpers ---
+  function showFeedback(id, text, isGood) {
+    const el = document.getElementById(id);
+    el.textContent = text;
+    el.className = `feedback-msg show ${isGood ? 'fb-good' : 'fb-warn'}`;
+  }
+
+  function hideFeedback(id) {
+    const el = document.getElementById(id);
+    el.className = 'feedback-msg';
+  }
+
+  // --- Nhạc nền Noel vui tươi: giai điệu tổng hợp nguyên bản, có hòa âm ---
+  let musicContext = null;
+  let musicMaster = null;
+  let musicTimer = null;
+  let musicStep = 0;
+
+  // Giai điệu Noel vui nhộn, nhịp nhanh vừa phải; không dùng âm báo "tick" đơn lẻ.
+  const festiveMelody = [
+    784, 880, 988, 880, 784, 659, 784, 880,
+    784, 659, 587, 659, 784, 0, 659, 0,
+    698, 784, 880, 784, 698, 587, 698, 784,
+    880, 784, 698, 659, 587, 0, 784, 0
+  ];
+  const festiveChords = [
+    [392, 494, 587], null, null, null,
+    [330, 392, 494], null, null, null,
+    [349, 440, 523], null, null, null,
+    [294, 370, 440], null, null, null
+  ];
+  const festiveBass = [
+    196, 0, 196, 0, 165, 0, 165, 0,
+    175, 0, 175, 0, 147, 0, 147, 0
+  ];
+
+  function playTone(frequency, duration, type, volume, when, endVolume = 0.0001) {
+    if (!musicContext || !musicMaster || !frequency) return;
+    const osc = musicContext.createOscillator();
+    const gain = musicContext.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(frequency, when);
+    gain.gain.setValueAtTime(0.0001, when);
+    gain.gain.linearRampToValueAtTime(volume, when + 0.025);
+    gain.gain.exponentialRampToValueAtTime(Math.max(endVolume, 0.0001), when + duration);
+    osc.connect(gain);
+    gain.connect(musicMaster);
+    osc.start(when);
+    osc.stop(when + duration + 0.03);
+  }
+
+  function playFestiveBeat() {
+    if (!musicContext || !musicMaster) return;
+    const now = musicContext.currentTime + 0.015;
+    const melody = festiveMelody[musicStep];
+
+    // Tiếng chuông sáng kết hợp âm nền mềm để tạo cảm giác giai điệu thay vì tiếng bíp.
+    if (melody) {
+      playTone(melody, 0.19, 'triangle', 0.13, now);
+      playTone(melody * 2, 0.12, 'sine', 0.025, now + 0.012);
+    }
+
+    // Hợp âm đệm theo từng ô nhịp.
+    const chord = festiveChords[musicStep % 16];
+    if (chord) {
+      chord.forEach((note, index) => {
+        playTone(note, 0.68, 'sine', 0.035, now + index * 0.012);
+      });
+    }
+
+    // Âm trầm giữ nhịp, giúp nhạc có độ đầy và vui tươi hơn.
+    const bass = festiveBass[musicStep % 16];
+    if (bass) playTone(bass, 0.28, 'triangle', 0.075, now);
+
+    musicStep = (musicStep + 1) % festiveMelody.length;
+  }
+
+  async function startMusic() {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) {
+      const btn = document.getElementById('musicToggle');
+      btn.textContent = 'Âm thanh không hỗ trợ';
+      btn.disabled = true;
+      return;
+    }
+    if (!musicContext) {
+      musicContext = new AudioCtx();
+      musicMaster = musicContext.createGain();
+      musicMaster.gain.value = 0.24;
+      musicMaster.connect(musicContext.destination);
+    }
+    await musicContext.resume();
+    if (musicTimer) return;
+    playFestiveBeat();
+    musicTimer = setInterval(playFestiveBeat, 220);
+    const btn = document.getElementById('musicToggle');
+    btn.textContent = '🔊 Tắt nhạc';
+    btn.setAttribute('aria-pressed', 'true');
+    btn.setAttribute('aria-label', 'Tắt nhạc nền');
+  }
+
+  function stopMusic() {
+    if (musicTimer) {
+      clearInterval(musicTimer);
+      musicTimer = null;
+    }
+    if (musicMaster && musicContext) {
+      musicMaster.gain.setTargetAtTime(0, musicContext.currentTime, 0.06);
+    }
+    const btn = document.getElementById('musicToggle');
+    btn.textContent = '🔇 Bật nhạc';
+    btn.setAttribute('aria-pressed', 'false');
+    btn.setAttribute('aria-label', 'Bật nhạc nền');
+  }
+
+  function toggleMusic() {
+    if (musicTimer) {
+      stopMusic();
+    } else {
+      if (musicMaster && musicContext) musicMaster.gain.setTargetAtTime(0.24, musicContext.currentTime, 0.06);
+      startMusic().catch(() => stopMusic());
+    }
+  }
+
+  // Init
+  initWinterAtmosphere();
+  renderStage1();
+  renderStage2();
+  selectBug(0);
+  renderPodium();
+</script>
+</body>
+</html>
